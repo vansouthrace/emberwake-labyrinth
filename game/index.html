@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Emberwake Labyrinth: a lantern-lit maze game. Hunt brass keys, pocket tide-gems, dodge wisps, ink your parchment map, and reach the golden Tide Door against the clock.">
+<title>Emberwake Labyrinth — carry the lantern, find the Tide Door</title>
+<style>
+  :root{
+    --ink:#e8f0ee; --dim:#9db8b2; --gold:#ffcf6b; --ember:#ff9a3d;
+    --panel:#10262b; --panel2:#0b1c21; --line:#27505a; --teal:#39d0c4;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif; color:var(--ink);
+    background:
+      radial-gradient(1100px 620px at 22% -10%, #1d4a52 0%, transparent 60%),
+      radial-gradient(900px 560px at 108% 112%, #3a2a12 0%, transparent 55%),
+      linear-gradient(160deg,#07181d 0%,#0a2229 55%,#061418 100%);
+    overflow:hidden; user-select:none;
+  }
+  #wrap{max-width:1260px; margin:0 auto; padding:14px 18px 10px; height:100vh; display:flex; flex-direction:column}
+  header{display:flex; align-items:center; gap:18px; padding:2px 2px 10px}
+  #brand{display:flex; align-items:center; gap:12px; min-width:0}
+  #lanternIcon{width:40px; height:40px; flex:0 0 auto; filter:drop-shadow(0 0 10px rgba(255,154,61,.75))}
+  h1{font-family:Georgia,"Times New Roman",serif; font-size:29px; letter-spacing:.5px; line-height:1;
+     background:linear-gradient(180deg,#fff3d6,#ffcf6b 60%,#e08a2e); -webkit-background-clip:text; background-clip:text; color:transparent;
+     text-shadow:0 2px 18px rgba(255,154,61,.15)}
+  #tagline{font-size:12.5px; color:var(--dim); letter-spacing:.14em; text-transform:uppercase; margin-top:3px}
+  #hud{margin-left:auto; display:flex; gap:9px}
+  .stat{background:linear-gradient(180deg,var(--panel),var(--panel2)); border:1px solid var(--line);
+        border-radius:12px; padding:6px 14px 7px; text-align:center; min-width:86px;
+        box-shadow:0 6px 16px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06)}
+  .stat .k{font-size:10px; letter-spacing:.22em; color:var(--dim); text-transform:uppercase}
+  .stat .v{font-size:21px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1.15}
+  .stat .v small{font-size:12px; color:var(--dim); font-weight:600}
+  #statTime .v{color:var(--gold)} #statMoves .v{color:#bfe9ff} #statGems .v{color:var(--teal)} #statScore .v{color:#ffd9a0}
+  main{flex:1; display:flex; gap:14px; min-height:0}
+  #stage{position:relative; flex:1; border-radius:18px; overflow:hidden;
+         border:1px solid #2c5a66; box-shadow:0 22px 50px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.04);
+         background:#08191f}
+  #board{position:absolute; inset:0; width:100%; height:100%; display:block; cursor:pointer}
+  aside{width:252px; flex:0 0 auto; display:flex; flex-direction:column; gap:10px; min-height:0}
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel2)); border:1px solid var(--line);
+        border-radius:16px; padding:10px 13px; box-shadow:0 10px 24px rgba(0,0,0,.4)}
+  .card h2{font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:var(--dim); margin-bottom:7px;
+           display:flex; justify-content:space-between; align-items:baseline}
+  .card h2 span{color:var(--gold); letter-spacing:.05em; font-size:12px}
+  #minimap{width:188px; height:188px; margin:0 auto; aspect-ratio:1/1; display:block; border-radius:10px;
+           background:radial-gradient(120% 120% at 50% 40%,#14333b,#0a2027); border:1px solid #1e414c}
+  #mapNote{font-size:11px; color:var(--dim); margin-top:6px; line-height:1.4; text-align:center}
+  #quest{font-size:13.5px; line-height:1.5}
+  #quest b{color:var(--gold)}
+  #compassRow{display:flex; align-items:center; gap:10px; margin-top:9px}
+  #compass{width:44px; height:44px; flex:0 0 auto}
+  #compassText{font-size:12.5px; color:var(--dim); line-height:1.4}
+  #compassText b{color:var(--ink)}
+  .legend{display:grid; grid-template-columns:1fr 1fr; gap:6px 10px; font-size:12px; color:var(--dim)}
+  .legend i{display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px; vertical-align:-1px}
+  .btnrow{display:flex; gap:8px}
+  button{font:inherit; font-weight:700; font-size:13px; color:#23160a; cursor:pointer;
+         background:linear-gradient(180deg,#ffe1a1,#ffb84d); border:1px solid #a96a1d; border-radius:11px;
+         padding:9px 12px; box-shadow:0 5px 14px rgba(255,154,61,.28), inset 0 1px 0 rgba(255,255,255,.65);
+         transition:transform .08s ease, filter .12s ease}
+  button:hover{filter:brightness(1.07)} button:active{transform:translateY(1px)}
+  button.ghost{background:linear-gradient(180deg,#1a3a43,#122b33); color:var(--ink); border-color:var(--line);
+               box-shadow:0 5px 14px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.07)}
+  .btnrow button{flex:1}
+  #diffRow{display:flex; gap:6px}
+  #diffRow button{flex:1; padding:7px 4px; font-size:12px}
+  #diffRow button.on{background:linear-gradient(180deg,#8ff0e4,#2fb8ab); border-color:#17776e; color:#052b28}
+  footer{display:flex; justify-content:space-between; gap:16px; padding:9px 2px 0; font-size:12px; color:var(--dim)}
+  footer b{color:var(--ink); font-weight:700}
+  kbd{background:#16323b; border:1px solid #2c5563; border-bottom-width:2px; border-radius:5px;
+      padding:0 5px; font-family:inherit; font-size:11px; color:var(--ink)}
+  .overlay{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+           background:radial-gradient(90% 90% at 50% 42%, rgba(6,22,27,.42), rgba(4,14,18,.86));
+           backdrop-filter:blur(2px); z-index:5}
+  .overlay[hidden]{display:none}
+  .sheet{text-align:center; max-width:560px; padding:34px 44px 30px; border-radius:22px;
+         background:linear-gradient(180deg,rgba(18,44,52,.94),rgba(9,28,34,.96));
+         border:1px solid #35626f; box-shadow:0 30px 70px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.08)}
+  .sheet .eyebrow{font-size:11px; letter-spacing:.34em; text-transform:uppercase; color:var(--teal)}
+  .sheet h2{font-family:Georgia,serif; font-size:44px; margin:8px 0 6px; line-height:1.05;
+            background:linear-gradient(180deg,#fff6de,#ffcf6b 62%,#e08a2e); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .sheet p{color:#c8dcd8; font-size:15px; line-height:1.6}
+  .sheet p b{color:var(--gold)}
+  .sheet .rules{display:flex; gap:10px; margin:18px 0 4px; text-align:left}
+  .sheet .rule{flex:1; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.09);
+               border-radius:13px; padding:10px 12px; font-size:12.5px; line-height:1.5; color:#c8dcd8}
+  .sheet .rule b{display:block; color:var(--gold); font-size:13px; margin-bottom:2px}
+  .sheet .cta{margin-top:20px; display:flex; gap:10px; justify-content:center}
+  .sheet .cta button{font-size:16px; padding:12px 26px; border-radius:13px}
+  .sheet .fine{margin-top:14px; font-size:12px; color:var(--dim)}
+  #winStars{font-size:40px; letter-spacing:10px; color:var(--gold); text-shadow:0 0 22px rgba(255,207,107,.65); margin:2px 0}
+  #winStars .off{color:#37525b; text-shadow:none}
+  .winGrid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:16px 0 2px}
+  .winGrid .cell{background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.09); border-radius:13px; padding:10px 4px}
+  .winGrid .k{font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--dim)}
+  .winGrid .v{font-size:22px; font-weight:800; font-variant-numeric:tabular-nums}
+  #toast{position:absolute; left:50%; bottom:22px; transform:translateX(-50%) translateY(8px); z-index:6;
+         background:rgba(10,30,36,.92); border:1px solid #35626f; color:var(--ink); border-radius:999px;
+         padding:8px 18px; font-size:13.5px; font-weight:700; opacity:0; pointer-events:none;
+         transition:opacity .22s ease, transform .22s ease; box-shadow:0 12px 30px rgba(0,0,0,.5)}
+  #toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+  #toast b{color:var(--gold)}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header>
+    <div id="brand">
+      <svg id="lanternIcon" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 3v6" stroke="#ffcf6b" stroke-width="3" stroke-linecap="round"/>
+        <rect x="15" y="9" width="18" height="5" rx="2" fill="#8a5a24"/>
+        <path d="M16 14h16l2.5 22h-21z" fill="rgba(255,190,90,.22)" stroke="#ffcf6b" stroke-width="2.4"/>
+        <path d="M24 20c3.4 4.2 4.6 6.6 4.6 9.2a4.6 4.6 0 1 1-9.2 0C19.4 26.6 20.6 24.2 24 20z" fill="#ff9a3d"/>
+        <circle cx="24" cy="30" r="2.1" fill="#fff3d6"/>
+        <rect x="14" y="36" width="20" height="5" rx="2" fill="#8a5a24"/>
+      </svg>
+      <div>
+        <h1>Emberwake Labyrinth</h1>
+        <div id="tagline">Carry the lantern &middot; Find the Tide Door</div>
+      </div>
+    </div>
+    <div id="hud">
+      <div class="stat" id="statLevel"><div class="k">Vault</div><div class="v" id="hudLevel">1</div></div>
+      <div class="stat" id="statTime"><div class="k">Time</div><div class="v" id="hudTime">0:00.0</div></div>
+      <div class="stat" id="statMoves"><div class="k">Moves</div><div class="v" id="hudMoves">0</div></div>
+      <div class="stat" id="statGems"><div class="k">Gems</div><div class="v" id="hudGems">0<small>/0</small></div></div>
+      <div class="stat" id="statKeys"><div class="k">Keys</div><div class="v" id="hudKeys">0</div></div>
+      <div class="stat" id="statScore"><div class="k">Score</div><div class="v" id="hudScore">0</div></div>
+    </div>
+  </header>
+
+  <main>
+    <section id="stage">
+      <canvas id="board" width="880" height="640"></canvas>
+
+      <div class="overlay" id="titleOverlay">
+        <div class="sheet">
+          <div class="eyebrow">A sunken vault, one lantern</div>
+          <h2>Emberwake<br>Labyrinth</h2>
+          <p>The tide took the vault, but the <b>Tide Door</b> still glows gold at its heart.
+             Walk the flooded halls, ink your map as you go, and get out fast &mdash;
+             every second and every step is counted.</p>
+          <div class="rules">
+            <div class="rule"><b>Brass keys</b>Barred gates block the way. Keys hide in side passages.</div>
+            <div class="rule"><b>Tide-gems</b>Dead ends pay. Grab gems for score, mind the clock.</div>
+            <div class="rule"><b>Wisps &amp; spikes</b>Traps add seconds. A wisp's touch costs ten.</div>
+          </div>
+          <div class="cta">
+            <button id="startBtn">Light the lantern</button>
+            <button id="howBtn" class="ghost">How to play</button>
+          </div>
+          <div class="fine">Arrow keys / WASD to walk &middot; click a corridor to pathfind &middot; P pause &middot; R restart</div>
+        </div>
+      </div>
+
+      <div class="overlay" id="winOverlay" hidden>
+        <div class="sheet">
+          <div class="eyebrow" id="winEyebrow">Vault cleared</div>
+          <h2 id="winTitle">The Tide Door opens</h2>
+          <div id="winStars"></div>
+          <p id="winLine">You slip out as the water rises behind you.</p>
+          <div class="winGrid">
+            <div class="cell"><div class="k">Time</div><div class="v" id="winTime">0:00</div></div>
+            <div class="cell"><div class="k">Moves</div><div class="v" id="winMoves">0</div></div>
+            <div class="cell"><div class="k">Gems</div><div class="v" id="winGems">0</div></div>
+            <div class="cell"><div class="k">Score</div><div class="v" id="winScore">0</div></div>
+          </div>
+          <div class="cta">
+            <button id="nextBtn">Next vault</button>
+            <button id="replayBtn" class="ghost">Replay</button>
+          </div>
+          <div class="fine" id="winBest"></div>
+        </div>
+      </div>
+
+      <div class="overlay" id="pauseOverlay" hidden>
+        <div class="sheet">
+          <div class="eyebrow">Lantern lowered</div>
+          <h2>Paused</h2>
+          <p>The water waits. Your clock is stopped.</p>
+          <div class="cta">
+            <button id="resumeBtn">Keep walking</button>
+            <button id="pauseRestartBtn" class="ghost">Restart vault</button>
+          </div>
+          <div class="fine">Press <kbd>P</kbd> or <kbd>Esc</kbd> to resume</div>
+        </div>
+      </div>
+
+      <div id="toast"></div>
+    </section>
+
+    <aside>
+      <div class="card">
+        <h2>Parchment map <span id="mapPct">0% inked</span></h2>
+        <canvas id="minimap" width="448" height="448"></canvas>
+        <div id="mapNote">Corridors ink themselves in as your lantern passes. The gold door appears once you have seen its hall.</div>
+      </div>
+      <div class="card">
+        <h2 id="questTitle">The errand</h2>
+        <div id="quest">Reach the <b>Tide Door</b>.</div>
+        <div id="compassRow">
+          <canvas id="compass" width="88" height="88"></canvas>
+          <div id="compassText">The needle leans toward the <b>Tide Door</b>, <b id="compassDist">—</b> halls away.</div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Legend</h2>
+        <div class="legend">
+          <span><i style="background:#ffcf6b"></i>Tide Door</span>
+          <span><i style="background:#39d0c4"></i>Tide-gem</span>
+          <span><i style="background:#ffb84d"></i>Brass key</span>
+          <span><i style="background:#7d5a2e"></i>Barred gate</span>
+          <span><i style="background:#b8c4c9"></i>Spike grate</span>
+          <span><i style="background:#9fd8ff"></i>Wisp</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Difficulty</h2>
+        <div id="diffRow">
+          <button data-diff="story">Story</button>
+          <button data-diff="standard" class="on">Standard</button>
+          <button data-diff="brutal">Brutal</button>
+        </div>
+        <div class="btnrow" style="margin-top:9px">
+          <button id="restartBtn" class="ghost">Restart</button>
+          <button id="pauseBtn" class="ghost">Pause</button>
+          <button id="soundBtn" class="ghost">Sound on</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <div><b>Move</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows, or <b>click</b> a corridor to walk there</div>
+    <div id="footBest">No vault cleared yet this session.</div>
+    <div><kbd>P</kbd> pause &nbsp;<kbd>R</kbd> restart &nbsp;<kbd>M</kbd> mute</div>
+  </footer>
+</div>
+<script type="module" src="src/game.js"></script>
+</body>
+</html>
